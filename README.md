@@ -34,3 +34,33 @@ Projektziele:
 - 
 Konfiguration von Monitoring-Alarmen und Distributed Tracing.
 Automatisierung von Deployment- und Betriebsprozessen.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------
+This project demonstrates the implementation of modern deployment strategies using Kubernetes and Minikube. It focuses on Blue-Green and Canary deployments, enabling controlled releases of new application versions, gradual traffic distribution, and fast rollbacks without prolonged service interruptions.
+
+The application consists of two versions (v1 and v2), each running in separate Kubernetes Deployments with two replicas. Kubernetes Services and NGINX Ingress manage and route traffic between the application versions.
+
+Blue-Green Deployment: Traffic can be switched directly between the stable (Blue) and new (Green) application versions by changing the Kubernetes Service selectors. This enables fast releases and immediate rollbacks.
+
+Canary Deployment: The NGINX Ingress Controller distributes traffic between the stable and new versions using configurable weights. The initial configuration routes 80% of traffic to v1 and 20% to v2. The Canary version's traffic share can be gradually increased to 100% before completing the migration.
+
+The project also integrates an observability stack consisting of Prometheus, Grafana, and Jaeger. Prometheus collects application and Kubernetes metrics, Grafana visualizes them in dashboards for monitoring CPU and memory usage, and Jaeger is provided for distributed tracing. Kubernetes ServiceMonitor and PrometheusRule resources configure metric collection and alerting.
+
+A custom shell-based runbook automates environment setup, deployment, monitoring, testing, traffic switching, rollbacks, and environment cleanup.
+
+Technologies Used:
+- Kubernetes and Minikube
+- Docker / HashiCorp HTTP Echo
+- NGINX Ingress Controller
+- Helm
+- Prometheus
+- Grafana
+- Jaeger
+- YAML
+- Bash / Shell Scripting
+
+Project Objectives
+- Implement Blue-Green and Canary deployment strategies.
+- Manage multiple application versions within a Kubernetes cluster.
+- Control traffic distribution between stable and new releases.
+- Perform fast rollbacks and controlled updates.
