@@ -1,0 +1,58 @@
+# =============================================================
+# 02-ingress.yaml
+# Ingress handles external traffic routing into the cluster
+#
+# PREREQUISITE: Enable ingress addon in minikube first:
+#   minikube addons enable ingress
+# =============================================================
+
+# --- BLUE-GREEN INGRESS ---
+# Routes all traffic to whichever service myapp-service points to.
+# To switch, update the service selector in 00-namespace-and-services.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myapp-ingress
+  namespace: demo
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: myapp.local        # Add "$(minikube ip) myapp.local" to /etc/hosts
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: myapp-service
+                port:
+                  number: 80
+
+---
+# --- CANARY INGRESS ---
+# Splits traffic: 80% goes to stable (v1), 20% goes to canary (v2)
+# Change nginx.ingress.kubernetes.io/canary-weight to adjust the split
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myapp-canary-ingress
+  namespace: demo
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/canary: "true"          # marks this as canary
+    nginx.ingress.kubernetes.io/canary-weight: "20"     # 20% of traffic to v2
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: myapp.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: myapp-canary   # points to v2
+                port:
+                  number: 80

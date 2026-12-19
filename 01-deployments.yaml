@@ -1,0 +1,84 @@
+# =============================================================
+# 01-deployments.yaml
+# Two versions of a simple demo app (no Docker build needed!)
+# hashicorp/http-echo just returns a text response - perfect for demos
+# =============================================================
+
+# --- VERSION 1 (Blue) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-v1
+  namespace: demo
+  labels:
+    app: myapp
+    version: v1
+    slot: blue
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: myapp
+        version: v1
+        slot: blue
+    spec:
+      containers:
+        - name: app
+          image: hashicorp/http-echo:latest
+          args:
+            - "-text=Hello from VERSION 1 (Blue) 🔵"
+            - "-listen=:8080"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+
+---
+# --- VERSION 2 (Green) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-v2
+  namespace: demo
+  labels:
+    app: myapp
+    version: v2
+    slot: green
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: myapp
+        version: v2
+        slot: green
+    spec:
+      containers:
+        - name: app
+          image: hashicorp/http-echo:latest
+          args:
+            - "-text=Hello from VERSION 2 (Green) 🟢"
+            - "-listen=:8080"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"

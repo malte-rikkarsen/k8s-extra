@@ -1,0 +1,68 @@
+# =============================================================
+# 00-namespace.yaml
+# Always apply this FIRST before anything else
+# =============================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+
+---
+# =============================================================
+# Services - how traffic reaches your pods
+# =============================================================
+
+# --- BLUE-GREEN SERVICE ---
+# This is the main service. To switch traffic between v1 and v2,
+# just change the "version" selector below and re-apply.
+# Switch to v1: version: v1
+# Switch to v2: version: v2
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-service
+  namespace: demo
+  labels:
+    app: myapp
+spec:
+  selector:
+    app: myapp
+    version: v1      # <-- CHANGE THIS to switch Blue-Green traffic
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+
+---
+# --- STABLE SERVICE (for Canary - always points to v1) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-stable
+  namespace: demo
+spec:
+  selector:
+    app: myapp
+    version: v1
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP
+
+---
+# --- CANARY SERVICE (always points to v2) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-canary
+  namespace: demo
+spec:
+  selector:
+    app: myapp
+    version: v2
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP

@@ -1,0 +1,57 @@
+# =============================================================
+# 03-monitoring.yaml
+# Prometheus ServiceMonitor - tells Prometheus to scrape our app
+#
+# PREREQUISITE: Install kube-prometheus-stack via Helm first:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm repo update
+#   helm install monitoring prometheus-community/kube-prometheus-stack \
+#     --namespace monitoring --create-namespace
+# =============================================================
+
+# Tells Prometheus to scrape metrics from pods with label app=myapp
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: myapp-monitor
+  namespace: monitoring
+  labels:
+    release: monitoring    # must match the Helm release name above
+spec:
+  namespaceSelector:
+    matchNames:
+      - demo
+  selector:
+    matchLabels:
+      app: myapp
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+
+---
+# =============================================================
+# PrometheusRule - alerting rules
+# Fires an alert if a version is getting zero traffic for 2 minutes
+# (useful for detecting a broken Blue-Green switch)
+# =============================================================
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: myapp-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: deployment.rules
+      rules:
+        - alert: VersionReceivingNoTraffic
+          expr: |
+            sum(rate(http_requests_total{namespace="demo"}[2m])) by (version) == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "A version is receiving no traffic"
+            description: "Version {{ $labels.version }} has had 0 requests for 2 minutes."
